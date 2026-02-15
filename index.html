@@ -3,18 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fishing Tournament Master Hub</title>
+    <title>Live Fishing Leaderboard</title>
     <style>
         :root {
-            --bg: #0b1018;
+            --bg: #0d1117;
             --card: #161b22;
             --accent: #4ecca3;
             --danger: #e94560;
-            --text: #f0f0f0;
+            --text: #c9d1d9;
+            --white: #ffffff;
         }
 
         body { 
-            font-family: 'Segoe UI', Tahoma, sans-serif; 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
             background-color: var(--bg); 
             color: var(--text); 
             display: flex; 
@@ -24,14 +25,13 @@
             margin: 0;
         }
 
-        /* --- Header Card --- */
-        .card { 
+        .container { width: 100%; max-width: 850px; }
+
+        /* Timer & Status Section */
+        .header-card { 
             background: var(--card); 
-            padding: 25px; 
-            border-radius: 15px; 
-            box-shadow: 0 8px 32px rgba(0,0,0,0.6); 
-            width: 95%; 
-            max-width: 900px; 
+            padding: 20px; 
+            border-radius: 12px; 
             text-align: center; 
             margin-bottom: 20px; 
             border: 1px solid #30363d;
@@ -39,170 +39,164 @@
 
         .status-badge { 
             display: inline-block; 
-            padding: 6px 16px; 
-            border-radius: 20px; 
+            padding: 4px 12px; 
+            border-radius: 12px; 
             font-weight: bold; 
-            margin-bottom: 8px; 
-            text-transform: uppercase; 
-            font-size: 0.8em; 
-            letter-spacing: 1px;
-        }
-        .live { background: var(--accent); color: #0b1018; box-shadow: 0 0 15px rgba(78, 204, 163, 0.3); }
-        .ended { background: var(--danger); color: white; }
-
-        .timer { 
-            font-size: 3.5em; 
-            font-weight: 800; 
-            margin: 5px 0; 
-            font-family: 'Courier New', monospace; 
-            color: var(--accent);
-        }
-
-        /* --- Table Styling --- */
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th { 
-            color: #8b949e; 
             font-size: 0.75em; 
             text-transform: uppercase; 
-            border-bottom: 2px solid #30363d; 
-            padding: 12px 8px; 
-            text-align: left;
+            letter-spacing: 1px;
         }
-        td { padding: 12px 8px; border-bottom: 1px solid #21262d; vertical-align: middle; }
 
-        /* --- Rarity Colors (Applied to Fish Name) --- */
-        .Common { color: #ffffff; }
+        .live { background: rgba(78, 204, 163, 0.2); color: var(--accent); border: 1px solid var(--accent); animation: pulse 2s infinite; }
+        .ended { background: rgba(233, 69, 96, 0.2); color: var(--danger); border: 1px solid var(--danger); }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(78, 204, 163, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(78, 204, 163, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(78, 204, 163, 0); }
+        }
+
+        .timer { font-size: 3.5em; font-weight: 800; color: var(--white); font-family: monospace; margin: 10px 0; }
+
+        /* Table Section */
+        .leaderboard-card { 
+            background: var(--card); 
+            border-radius: 12px; 
+            border: 1px solid #30363d; 
+            overflow: hidden; 
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #21262d; padding: 12px; text-align: left; font-size: 0.8em; color: #8b949e; text-transform: uppercase; }
+        td { padding: 16px 12px; border-bottom: 1px solid #30363d; }
+
+        /* Rarity Glows */
+        .Common { color: #8b949e; }
         .Uncommon { color: #4ecca3; font-weight: 600; }
-        .Rare { color: #007bff; font-weight: 600; text-shadow: 0 0 8px rgba(0,123,255,0.4); }
-        .Ultra-Rare { color: #a34ecc; font-weight: 600; text-shadow: 0 0 10px rgba(163,78,204,0.4); }
-        .Legendary { color: #ff9f1c; font-weight: bold; text-shadow: 0 0 12px rgba(255,159,28,0.5); }
-        .Mythic { 
-            color: #ff0054; 
-            font-weight: 900; 
-            animation: mythic-glow 1.5s infinite alternate; 
+        .Rare { color: #58a6ff; font-weight: 600; }
+        .Ultra-Rare { color: #bc8cff; font-weight: 600; }
+        .Legendary { color: #ffa657; font-weight: bold; text-shadow: 0 0 10px rgba(255, 166, 87, 0.3); }
+        .Mythic { color: #ff7b72; font-weight: bold; animation: mythic-flicker 2s infinite; }
+
+        @keyframes mythic-flicker {
+            0%, 100% { opacity: 1; text-shadow: 0 0 15px #ff7b72; }
+            50% { opacity: 0.8; text-shadow: 0 0 5px #ff7b72; }
         }
 
-        @keyframes mythic-glow {
-            from { text-shadow: 0 0 5px #ff0054, 0 0 10px #ff0054; }
-            to { text-shadow: 0 0 20px #ff0054, 0 0 30px #ff0054; }
-        }
-
-        .rank { font-weight: bold; color: #484f58; width: 40px; font-size: 1.1em; }
-        .player-name { font-size: 1.05em; font-weight: 500; color: #fff; }
-        .fish-name { font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
-        .stat-val { font-family: 'Courier New', monospace; font-weight: bold; text-align: right; }
-        .center { text-align: center; }
+        .player-name { color: var(--white); font-weight: 600; font-size: 1.1em; display: block; }
+        .fish-species { font-size: 0.75em; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; display: block; }
+        .stat-cell { font-family: monospace; text-align: right; font-weight: bold; font-size: 1.1em; color: var(--white); }
+        .footer-note { text-align: center; font-size: 0.7em; color: #8b949e; margin-top: 15px; }
 
     </style>
 </head>
 <body>
 
-    <div class="card">
-        <div id="status-box" class="status-badge ended">Syncing...</div>
+<div class="container">
+    <div class="header-card">
+        <div id="status-box" class="status-badge ended">Connecting...</div>
         <div class="timer" id="timer">00:00</div>
-        <div id="status-text" style="color: #8b949e;">Connecting to Supabase...</div>
+        <div id="update-time" style="font-size: 0.7em; opacity: 0.6;">Waiting for sync...</div>
     </div>
 
-    <div class="card">
-        <h2 style="margin-top: 0; color: var(--accent); text-align: left;">🏆 Tournament Standings</h2>
+    <div class="leaderboard-card">
         <table>
             <thead>
                 <tr>
-                    <th>Rank</th>
-                    <th>Angler / Best Catch</th>
-                    <th style="text-align: right;">Weight</th>
-                    <th style="text-align: right;">Length</th>
-                    <th class="center">Total</th>
+                    <th width="50">#</th>
+                    <th>Angler & Best Catch</th>
+                    <th style="text-align: right;">Heaviest</th>
+                    <th style="text-align: right;">Longest</th>
+                    <th style="text-align: center;">Total</th>
                 </tr>
             </thead>
-            <tbody id="leaderboard-body">
+            <tbody id="board-rows">
                 </tbody>
         </table>
     </div>
+    
+    <div class="footer-note">
+        Powered by Supabase RLS Security. Data refreshes automatically every 10 seconds.
+    </div>
+</div>
 
-    <script>
-        // --- YOUR CONFIGURATION ---
-        const PROJECT_ID = "lauirshoxkeyebedlzws";
+<script>
+    // --- INSERT YOUR INFO HERE ---
+       const PROJECT_ID = "lauirshoxkeyebedlzws";
         const ANON_KEY = "sb_publishable_pcllpq6lS1g8v-peFr_T9w_bnZz7QUd"
-        const DURATION_MINUTES = 30; 
+    const DURATION = 30; // Minutes
 
-        let startTime = null;
-        let isActive = false;
+    let startTime = null;
+    let isActive = false;
 
-        async function updateData() {
-            try {
-                // 1. Fetch Tournament Status
-                const settingsRes = await fetch(`https://${PROJECT_ID}.supabase.co/rest/v1/tournament_settings?select=*&id=eq.1`, {
-                    headers: { 'apikey': ANON_KEY, 'Authorization': `Bearer ${ANON_KEY}` }
-                });
-                const settings = await settingsRes.json();
-                
-                if (settings.length > 0) {
-                    startTime = new Date(settings[0].start_time).getTime();
-                    isActive = settings[0].is_active;
-                }
-
-                // 2. Fetch Leaderboard Data (includes 'rare_fish_name')
-                const boardRes = await fetch(`https://${PROJECT_ID}.supabase.co/rest/v1/tournament?select=username,max_weight,longest_fish,total_caught,rarity,rare_fish_name&order=max_weight.desc&limit=15`, {
-                    headers: { 'apikey': ANON_KEY, 'Authorization': `Bearer ${ANON_KEY}` }
-                });
-                const boardData = await boardRes.json();
-                
-                const tbody = document.getElementById('leaderboard-body');
-                tbody.innerHTML = boardData.map((row, i) => `
-                    <tr>
-                        <td class="rank">#${i+1}</td>
-                        <td>
-                            <div class="player-name">${row.username}</div>
-                            <div class="fish-name ${row.rarity}">${row.rare_fish_name}</div>
-                        </td>
-                        <td class="stat-val">${parseFloat(row.max_weight).toFixed(2)}kg</td>
-                        <td class="stat-val">${parseFloat(row.longest_fish).toFixed(1)}cm</td>
-                        <td class="stat-val center">${row.total_caught}</td>
-                    </tr>
-                `).join('');
-
-            } catch (e) { 
-                console.error("Fetch Error:", e); 
+    async function fetchData() {
+        try {
+            // Get Tournament Settings
+            const setRes = await fetch(`https://${PROJECT_ID}.supabase.co/rest/v1/tournament_settings?select=*&id=eq.1`, {
+                headers: { 'apikey': ANON_KEY, 'Authorization': `Bearer ${ANON_KEY}` }
+            });
+            const settings = await setRes.json();
+            if (settings.length > 0) {
+                startTime = new Date(settings[0].start_time).getTime();
+                isActive = settings[0].is_active;
             }
+
+            // Get Leaderboard (Sorted by Heaviest)
+            const boardRes = await fetch(`https://${PROJECT_ID}.supabase.co/rest/v1/tournament?select=username,max_weight,longest_fish,total_caught,rarity,rare_fish_name&order=max_weight.desc&limit=10`, {
+                headers: { 'apikey': ANON_KEY, 'Authorization': `Bearer ${ANON_KEY}` }
+            });
+            const data = await boardRes.json();
+            
+            const tbody = document.getElementById('board-rows');
+            tbody.innerHTML = data.map((row, i) => `
+                <tr>
+                    <td style="color:#484f58; font-weight:bold;">${i+1}</td>
+                    <td>
+                        <span class="player-name">${row.username}</span>
+                        <span class="fish-species ${row.rarity}">${row.rare_fish_name || 'Common Fish'}</span>
+                    </td>
+                    <td class="stat-cell">${parseFloat(row.max_weight).toFixed(2)}kg</td>
+                    <td class="stat-cell">${parseFloat(row.longest_fish).toFixed(1)}cm</td>
+                    <td class="stat-cell" style="text-align:center; color:#8b949e;">${row.total_caught}</td>
+                </tr>
+            `).join('');
+
+            document.getElementById('update-time').innerText = "Last Sync: " + new Date().toLocaleTimeString();
+        } catch (err) { console.error(err); }
+    }
+
+    function updateClock() {
+        const timerEl = document.getElementById('timer');
+        const statusEl = document.getElementById('status-box');
+
+        if (!startTime || !isActive) {
+            timerEl.innerText = "00:00";
+            statusEl.innerText = "Offline";
+            statusEl.className = "status-badge ended";
+            return;
         }
 
-        function runTimer() {
-            const timerEl = document.getElementById('timer');
-            const statusBox = document.getElementById('status-box');
-            const statusText = document.getElementById('status-text');
+        const now = new Date().getTime();
+        const diff = (now - startTime) / 1000;
+        const remain = (DURATION * 60) - diff;
 
-            if (!startTime || !isActive) {
-                timerEl.innerText = "00:00";
-                statusBox.innerText = "Offline";
-                statusBox.className = "status-badge ended";
-                statusText.innerText = "Standby for Next Round";
-                return;
-            }
-
-            const now = new Date().getTime();
-            const elapsed = (now - startTime) / 1000;
-            const remaining = (DURATION_MINUTES * 60) - elapsed;
-
-            if (remaining > 0) {
-                const mins = Math.floor(remaining / 60);
-                const secs = Math.floor(remaining % 60);
-                timerEl.innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
-                statusBox.innerText = "Live";
-                statusBox.className = "status-badge live";
-                statusText.innerText = "Tournament in Progress";
-            } else {
-                timerEl.innerText = "00:00";
-                statusBox.innerText = "Round Ended";
-                statusBox.className = "status-badge ended";
-                statusText.innerText = "Winner Verification in Progress";
-            }
+        if (remain > 0) {
+            const m = Math.floor(remain / 60);
+            const s = Math.floor(remain % 60);
+            timerEl.innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
+            statusEl.innerText = "Tournament Live";
+            statusEl.className = "status-badge live";
+        } else {
+            timerEl.innerText = "00:00";
+            statusEl.innerText = "Round Ended";
+            statusEl.className = "status-badge ended";
         }
+    }
 
-        // Initialize loops
-        setInterval(updateData, 10000); // Update board every 10s
-        setInterval(runTimer, 1000);   // Update timer every 1s
-        updateData();
-    </script>
+    setInterval(fetchData, 10000);
+    setInterval(updateClock, 1000);
+    fetchData();
+</script>
+
 </body>
 </html>
